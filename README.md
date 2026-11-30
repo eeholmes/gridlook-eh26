@@ -63,10 +63,14 @@ Every store was opened from Node with gridlook's own code (`indexFromZarr`,
 default variable was read and decoded. Both hosting buckets
 (`s3.waw4-1.cloudferro.com/EarthCODE` and `deep-esdl-public` on AWS) send
 `Access-Control-Allow-Origin: *`. The production build was run with this
-catalog. **No entry has been opened in a browser yet**, so rendering is
-unverified.
+catalog. In November 2026, 20 entries, about one per dataset, were opened in a
+browser for the audit; the rest have not been looked at.
 
 ### Known problems
+
+The November 2026 audit of every store is in
+[`docs/audit-2026-11.md`](docs/audit-2026-11.md); the list below is the short
+version for viewers.
 
 - **MITHO (3 stores) do not open.** Their `zarr.json` contains a bare `NaN`
   (`"missing_value": NaN`), which Python's JSON parser accepts and the browser's
@@ -79,6 +83,10 @@ unverified.
 - **The 4DMED-SEA 3D biophysical store's STAC link is dead.** STAC points at
   `ocean_datasets/4dmed-bp.zarr`, which returns 404; the catalog uses the
   notebook's `4dmed/4dmed-bp.zarr`.
+- **Land drawn as a colour.** BICEP, UpperDyn Morlenn, CAREHeat metrics,
+  4DMED-SEA salinity and 4DAtlantic OHC store a stand-in number on land that
+  the viewer cannot recognise, so the map shows two colours. Narrow the colour
+  range by hand to see the ocean.
 - **Very large slices.** BICEP POC and the BOOMS T1/T2 stores are 4320 × 8640
   per time step, which may be slow or exceed GPU texture limits.
 - **Dimension order.** The 4DMED-SEA primary production and 3D biophysical

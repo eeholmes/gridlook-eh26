@@ -1,4 +1,4 @@
-# Handoff — 2026-11-26
+# Handoff — 2026-11-30
 
 Orientation for the next session. Open threads are a record, not a task list.
 
@@ -11,9 +11,8 @@ Orientation for the next session. Open threads are a record, not a task list.
   page. It opens on the OceanSODA-ETHZ v2 fgco2 pyramid with Eli's chosen view.
   How the URLs were found, what the probe showed, and why the catalog is built
   this way are in [`docs/design/catalog.md`](../docs/design/catalog.md).
-- **Branches:** `feat/data-audit` (the audit, no PR yet) and
-  `docs/handoff-audit-issue` (PR #5, a one-line handoff pointer to issue #4,
-  superseded by this handoff).
+- **Branches:** `feat/data-audit` (the audit, no PR yet). PR #5 was closed as
+  superseded and its branch deleted.
 
 ## Shipped
 
@@ -27,38 +26,30 @@ Orientation for the next session. Open threads are a record, not a task list.
 The plan, audience (EarthCODE publishers) and order are in the issue, agreed
 with Eli on 2026-11-26.
 
-- **Done:** steps 1–3 and 6. The probe now times opening and counts requests;
-  `audit-values`, `audit-metadata` and `audit-stac` scripts are new. Raw output
-  of the 2026-11-26 run is in `audit/2026-11/` (its README says which script
-  made which file and the caveats).
-- **Waiting on Eli:** step 4, her pass through
-  [`docs/audit-2026-11-browser-checklist.md`](../docs/audit-2026-11-browser-checklist.md)
-  (20 stores, each with the checks' prediction and a "Saw:" line).
-- **Not started:** step 5. Write `docs/audit-2026-11.md`, file the gridlook
-  issues in `eeholmes/gridlook` (ask Eli first; another repo), write the notes
-  for an audit mode in `ocean-icechunks-skills`, and open the PR.
-- **Main findings so far:**
-  - Float `_FillValue` in the v3 stores is base64, xarray's encoding. The Zarr
-    `fill_value` disagrees with the value actually on land. gridlook masks
-    nothing in BICEP, Morlenn, CAREHeat metrics, 4DMED salinity and OHC.
-  - Undeclared sentinels: WAPOSAL, an OHC covariance variable, 4DMED error
-    fields and `ZEU`, plus a near-miss in BICEP.
-  - Zarr `fill_value: 0` on flag and category variables masks every real 0.
-  - Depth-last order in 4DMED primary production and biophysical: gridlook
-    draws a lon × depth slice.
-  - Very large map reads: BICEP and 4DMED primary production.
-  - STAC: the 4DMED biophysical href is a 404, and BICEP and OHC have no usable
-    licence.
-- **Correction to the issue:** BICEP POC's land is masked. It looks wrong
-  because a few extreme pixels (up to ~13,600 mg m⁻³, p99 ~300–500) stretch the
-  min–max colour range. It is not a missing land flag.
+- **Done:** steps 1–4 and 6, and the report.
+  - The report is [`docs/audit-2026-11.md`](../docs/audit-2026-11.md): fixes
+    grouped by kind, then per-dataset findings with evidence and severity.
+  - The notes for an audit mode in `ocean-icechunks-skills` are
+    [`docs/design/data-audit.md`](../docs/design/data-audit.md).
+  - Eli's browser pass is recorded in the checklist (2026-11-30). It confirmed
+    18 of 20 predictions; the other two are MITHO and 4DMED biophysical below.
+  - Raw output is in `audit/2026-11/`.
+- **Not done:** file the gridlook issues in `eeholmes/gridlook` (Eli's go-ahead
+  needed; another repo), and open the PR. `gh` was logged out on this hub on
+  2026-11-30.
 - **gridlook-side issues to file** (not in the EarthCODE report):
   - base64 `_FillValue` is not decoded;
-  - Zarr `fill_value` 0 masks real zeros;
-  - the MITHO JSON error is hidden behind "Not a valid icechunk repository";
+  - Zarr `fill_value` 0 masks real zeros in flag and category variables;
+  - on a store that fails to parse, the Icechunk fallback walks up to the host
+    root. CloudFerro's host-root 404 has no CORS header, so the browser shows
+    "Failed to fetch" (MITHO), where Node shows "Not a valid icechunk
+    repository". Both hide the bare-`NaN` JSON error;
   - every v3 store costs 3 failed v2 requests before it opens.
-- **Timing caveat:** CloudFerro latency roughly doubled partway through the
-  timing run, so compare index and grid times only between nearby stores.
+- **Unexplained:** 4DMED biophysical "did not load" in the browser, while Node
+  reads it (66 chunks, 47 MB). Not investigated; it would need the browser
+  console.
+- **Correction to the issue:** BICEP POC's land is masked. It looks wrong
+  because a few extreme pixels stretch the min–max colour range.
 
 ## Other open threads
 
