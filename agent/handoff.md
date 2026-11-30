@@ -34,17 +34,16 @@ with Eli on 2026-11-26.
   - Eli's browser pass is recorded in the checklist (2026-11-30). It confirmed
     18 of 20 predictions; the other two are MITHO and 4DMED biophysical below.
   - Raw output is in `audit/2026-11/`.
-- **Not done:** file the gridlook issues in `eeholmes/gridlook` (Eli's go-ahead
-  needed; another repo), and open the PR. `gh` was logged out on this hub on
-  2026-11-30.
-- **gridlook-side issues to file** (not in the EarthCODE report):
-  - base64 `_FillValue` is not decoded;
-  - Zarr `fill_value` 0 masks real zeros in flag and category variables;
-  - on a store that fails to parse, the Icechunk fallback walks up to the host
-    root. CloudFerro's host-root 404 has no CORS header, so the browser shows
-    "Failed to fetch" (MITHO), where Node shows "Not a valid icechunk
-    repository". Both hide the bare-`NaN` JSON error;
-  - every v3 store costs 3 failed v2 requests before it opens.
+- **gridlook issues filed** (2026-11-30, in `eeholmes/gridlook`):
+  - #43 base64 `_FillValue` not decoded;
+  - #44 Zarr v3 `fill_value` used as a mask, hiding real zeros. xarray does not
+    mask with it for v3, so the report treats the data side as low-severity
+    advice, not an error;
+  - #45 the Icechunk fallback hides the MITHO JSON error ("Failed to fetch" in
+    the browser, because the walk reaches CloudFerro's host root, whose 404 has
+    no CORS header);
+  - #46 three failed v2 requests before each v3 store opens.
+- **Not done:** open the PR.
 - **Unexplained:** 4DMED biophysical "did not load" in the browser, while Node
   reads it (66 chunks, 47 MB). Not investigated; it would need the browser
   console.
