@@ -1,4 +1,4 @@
-# Handoff — 2026-11-25
+# Handoff — 2026-11-30
 
 Orientation for the next session. Open threads are a record, not a task list.
 
@@ -11,21 +11,47 @@ Orientation for the next session. Open threads are a record, not a task list.
   page. It opens on the OceanSODA-ETHZ v2 fgco2 pyramid with Eli's chosen view.
   How the URLs were found, what the probe showed, and why the catalog is built
   this way are in [`docs/design/catalog.md`](../docs/design/catalog.md).
-- Only `main` exists; PR branches were deleted after merge.
+- **Branches:** `feat/data-audit` (the audit, no PR yet). PR #5 was closed as
+  superseded and its branch deleted.
 
 ## Shipped
 
 - PR #1: catalog, deploy workflow, default-dataset script, README with gridlook
   credit and citation.
 - PR #2: default view moved to OceanSODA v2 fgco2.
-- This PR: agent docs and `scripts/probe-catalog.test.ts`.
+- PR #3: agent docs and `scripts/probe-catalog.test.ts`.
 
-## Open threads
+## In progress: data audit, issue #4 (branch `feat/data-audit`)
 
-- **Browser check.** Only the default OceanSODA view is known to have been
-  looked at in a browser (Eli took its camera settings from it). Rendering of
-  everything else is unverified; the suspects are listed in the README's
-  "Known problems".
+The plan, audience (EarthCODE publishers) and order are in the issue, agreed
+with Eli on 2026-11-26.
+
+- **Done:** steps 1–4 and 6, and the report.
+  - The report is [`docs/audit-2026-11.md`](../docs/audit-2026-11.md): fixes
+    grouped by kind, then per-dataset findings with evidence and severity.
+  - The notes for an audit mode in `ocean-icechunks-skills` are
+    [`docs/design/data-audit.md`](../docs/design/data-audit.md).
+  - Eli's browser pass is recorded in the checklist (2026-11-30). It confirmed
+    18 of 20 predictions; the other two are MITHO and 4DMED biophysical below.
+  - Raw output is in `audit/2026-11/`.
+- **gridlook issues filed** (2026-11-30, in `eeholmes/gridlook`):
+  - #43 base64 `_FillValue` not decoded;
+  - #44 Zarr v3 `fill_value` used as a mask, hiding real zeros. xarray does not
+    mask with it for v3, so the report treats the data side as low-severity
+    advice, not an error;
+  - #45 the Icechunk fallback hides the MITHO JSON error ("Failed to fetch" in
+    the browser, because the walk reaches CloudFerro's host root, whose 404 has
+    no CORS header);
+  - #46 three failed v2 requests before each v3 store opens.
+- **Not done:** open the PR.
+- **Unexplained:** 4DMED biophysical "did not load" in the browser, while Node
+  reads it (66 chunks, 47 MB). Not investigated; it would need the browser
+  console.
+- **Correction to the issue:** BICEP POC's land is masked. It looks wrong
+  because a few extreme pixels stretch the min–max colour range.
+
+## Other open threads
+
 - **MITHO** needs a data-side fix (bare `NaN` in `zarr.json`). Nobody has told
   the providers.
 - **WAPOSAL** may be more clutter than use; Eli has not decided whether to keep
@@ -33,14 +59,15 @@ Orientation for the next session. Open threads are a record, not a task list.
 - **Actions on Node 20.** The deploy log warns that `checkout@v4`,
   `setup-node@v4`, `upload-pages-artifact@v3` and `deploy-pages@v4` target Node
   20, which GitHub is retiring. Harmless for now.
-- **gridlook-side ideas noticed here** (belong in `eeholmes/gridlook`, not this
-  repo): taking the default dataset from the first catalog entry would retire
-  `set_default_dataset.py`; the Icechunk fallback hides the real error for
-  invalid-JSON stores like MITHO.
+- **gridlook-side idea:** taking the default dataset from the first catalog
+  entry would retire `set_default_dataset.py`.
 
 ## Working notes
 
-- Node 24 on this hub: `~/.local/opt/node-v24.20.0-linux-x64/bin`. The probe and
-  build run from a worktree of `~/gridlook` with its `node_modules` symlinked
-  in.
+- Node 24 on this hub: `~/.local/opt/node-v24.20.0-linux-x64/bin`. The audit
+  scripts run from a worktree of `~/gridlook` at `GRIDLOOK_REF` with its
+  `node_modules` symlinked in (see the probe's header). Prettier is that
+  checkout's `node_modules/.bin/prettier`.
+- The value audit reads about 78 GB uncompressed (about 25 GB downloaded) and
+  took 90 minutes. Use `ONLY=` to re-run a subset.
 - `gh` here always gets `--repo eeholmes/gridlook-eh26`.
