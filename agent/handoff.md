@@ -11,9 +11,8 @@ Orientation for the next session. Open threads are a record, not a task list.
   page. It opens on the OceanSODA-ETHZ v2 fgco2 pyramid with Eli's chosen view.
   How the URLs were found, what the probe showed, and why the catalog is built
   this way are in [`docs/design/catalog.md`](../docs/design/catalog.md).
-- **Branches:** `docs/audit-drop-base64-fill`, which carries PR #10 (audit
-  re-check corrections, open at the time of writing). Eli is keeping the branch
-  to keep working on the report; do not delete it unasked.
+- **Branches:** `docs/audit-careheat-category` (PR #11, merged 2026-12-01).
+  Suggest deleting it; do not delete it unasked.
 
 ## Shipped
 
@@ -26,7 +25,9 @@ Orientation for the next session. Open threads are a record, not a task list.
 - PR #8: viewer links for every dataset and variable in the report.
 - PR #9: the base64 `_FillValue` finding removed from the report (a gridlook
   bug, not a data defect); fixes renumbered 1–7.
-- PR #10 (open): corrections from an independent re-check of the report.
+- PR #10: corrections from an independent re-check of the report.
+- PR #11: CAREHeat category out of fix 4; Morlenn browser check; no
+  references to earlier drafts.
 
 ## Data audit, issue #4
 
@@ -75,6 +76,18 @@ Orientation for the next session. Open threads are a record, not a task list.
   10000 m). The 4DMED biophysical STAC href was fixed by EarthCODE between the
   two runs. The re-check scripts were one-off and not kept. Not re-read: BICEP
   POC extremes (about 1.8 GB per map) and the FSLE land mask.
+- **Fix 4 (flag `fill_value`), PR #11.** CAREHeat category is not an example:
+  `fill_value` 0 but `_FillValue` NaN, and both gridlook (`getFillValue` at
+  `a2f6ed5` takes `_FillValue` when `fill_value` is 0) and CF readers use NaN.
+  Eli reopened both stores: category 0 is drawn. Why it looked blank in the
+  first browser pass is unknown. The real examples are the Morlenn flags and
+  OceanSODA `mask_sfc` (`fill_value` 0, no `_FillValue`); Eli confirmed in the
+  browser that every Morlenn 0 is blank. Morlenn `n_neighbors` is all 0 in the
+  first 120 steps, and its flags use 0 for land too.
+- **No history in the report.** The EarthCODE team has not seen any draft, so
+  the report states findings as they stand: no "earlier versions", no
+  corrections list, nothing about things fixed during the audit. Keep it that
+  way until the team has a version.
 
 ## Other open threads
 

@@ -65,7 +65,11 @@ The findings are in [`../audit-2026-11.md`](../audit-2026-11.md).
   last, latitude before longitude. Descending latitude was harmless in gridlook
   but is worth recording.
 - **Flag variables with a `fill_value` that is a flag.** A viewer that honours
-  the Zarr `fill_value` blanks a real category.
+  the Zarr `fill_value` blanks a real category. Check `_FillValue` first: when
+  it names another value (CAREHeat category: `fill_value` 0, `_FillValue` NaN)
+  readers use it, and nothing is hidden. A blank category seen in a browser is
+  not evidence on its own; confirm the masking from the metadata and the
+  viewer's code.
 - **The first map.** If it is entirely NaN, the viewer opens on nothing.
 
 ## Practical notes
