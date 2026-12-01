@@ -8,19 +8,23 @@ The findings are in [`../audit-2026-11.md`](../audit-2026-11.md).
 
 ## What found real problems, in order of yield
 
-1. **Read the values, not just the metadata.** The single largest problem, land
-   written as a sentinel that clients cannot see, was invisible in the
-   attributes: each store declared a `_FillValue`, and it even matched the data
-   bit for bit. It only showed up by reading a map and asking what a non-xarray
-   client would make of it. A metadata-only audit would have passed BICEP,
-   Morlenn, CAREHeat, OHC and 4DMED salinity.
+1. **Read the values, not just the metadata.** Sentinels that nothing declares
+   (item 3) only show up in the data. Reading a map and asking what a client
+   would make of it is also how the base64 `_FillValue` below was found.
 2. **Compare the declared fill with the bits on land, and with every place a
-   fill can be declared.** There are three: the Zarr array `fill_value`, the CF
-   `_FillValue` attribute, and `missing_value`. In the xarray-written v3 stores
-   they disagreed, and the float `_FillValue` was base64 text (xarray's
-   `FillValueCoder`). The rule that came out of it: for float variables,
-   recommend NaN on land, since NaN needs no declaration that every client has
-   to agree on.
+   fill can be declared, but check the writer's convention and the spec before
+   calling a mismatch a data defect.** There are three places: the Zarr array
+   `fill_value`, the CF `_FillValue` attribute, and `missing_value`. In the
+   xarray-written v3 stores, `fill_value` (0 or NaN) differed from the land
+   sentinel, and the float `_FillValue` was base64 text (xarray's
+   `FillValueCoder`, always 8 bytes of little-endian float64). The first draft
+   of the report called this the largest data problem. It is not one: in Zarr
+   v3 `fill_value` only says what unwritten chunks contain and is meant to
+   differ from the CF missing-data marker (pydata/xarray#9552), and base64 is
+   what xarray writes. The stores read correctly in xarray; gridlook, which
+   does not decode the base64, was the problem
+   ([eeholmes/gridlook#43](https://github.com/eeholmes/gridlook/issues/43)).
+   The reclassification, with sources, is on that issue.
 3. **Find sentinels statistically.** A value covering at least 1% of a map and
    sitting at one end of the distribution, or above 1e15, catches undeclared
    sentinels (WAPOSAL, FSLE's land zeros, `1` in error fields). It also flags real
