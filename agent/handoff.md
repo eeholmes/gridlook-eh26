@@ -40,7 +40,12 @@ Orientation for the next session. Open threads are a record, not a task list.
   so the EarthCODE team can scan it. Link targets were not clicked in a
   browser before the PR.
 - **gridlook issues filed** (2026-11-30, in `eeholmes/gridlook`):
-  - #43 base64 `_FillValue` not decoded;
+  - #43 base64 `_FillValue` not decoded. On 2026-12-01 this was taken out of
+    the report altogether (it had been fix 1, High): base64 is xarray's normal
+    v3 output and Zarr v3 `fill_value` is meant to differ from `_FillValue`,
+    so it is not a data defect. The report is for data producers only; the
+    removed evidence and the research are comments on #43. Fixes renumbered
+    1–7;
   - #44 Zarr v3 `fill_value` used as a mask, hiding real zeros. xarray does not
     mask with it for v3, so the report treats the data side as low-severity
     advice, not an error;
