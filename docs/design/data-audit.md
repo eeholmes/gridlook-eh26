@@ -9,7 +9,7 @@ The findings are in [`../audit-2026-11.md`](../audit-2026-11.md).
 ## What found real problems, in order of yield
 
 1. **Read the values, not just the metadata.** Sentinels that nothing declares
-   (item 3) only show up in the data. Reading a map and asking what a client
+   (item 4) only show up in the data. Reading a map and asking what a client
    would make of it is also how the base64 `_FillValue` below was found.
 2. **Compare the declared fill with the bits on land, and with every place a
    fill can be declared, but check the writer's convention and the spec before
@@ -25,22 +25,31 @@ The findings are in [`../audit-2026-11.md`](../audit-2026-11.md).
    does not decode the base64, was the problem
    ([eeholmes/gridlook#43](https://github.com/eeholmes/gridlook/issues/43)).
    The reclassification, with sources, is on that issue.
-3. **Find sentinels statistically.** A value covering at least 1% of a map and
+   Also look for fill-like attributes under other names: WAPOSAL declares its
+   sentinel as an attribute called `fill_value`, which `audit-values.test.ts`
+   did not read, so the first report called it undeclared.
+3. **Re-check the report with a second reader before it goes out.** A pass
+   with zarr-python and raw metadata, on 2026-12-01, corrected several claims the
+   gridlook-based scripts had produced or the write-up had stretched (WAPOSAL
+   sentinels attributed to the wrong variables, float64 chunk sizes quoted as
+   float32, a download figure that belonged to the wrong slice). Summary
+   statistics are easy to misattribute when written up by hand.
+4. **Find sentinels statistically.** A value covering at least 1% of a map and
    sitting at one end of the distribution, or above 1e15, catches undeclared
    sentinels (WAPOSAL, FSLE's land zeros, `1` in error fields). It also flags real
    values (0 ice fraction, −1.8 °C freezing water, constant uncertainty fields),
    so every candidate needs a human judgement. Record the top values with their
    bits, so that near misses (9.96921e36 against 9.969209968386869e36) are
    visible.
-4. **Use the visualisation client's own selection.** Reading "the first map" the
+5. **Use the visualisation client's own selection.** Reading "the first map" the
    way the viewer does (last two dimensions, others at index 0) is what exposed
    the depth-last stores and the empty first time steps. An audit that picks
    dimensions by name would have read the right map and missed the problem.
-5. **Count bytes per map, not bytes per chunk.** Chunks that span many time
+6. **Count bytes per map, not bytes per chunk.** Chunks that span many time
    steps look reasonable alone (50 MB) but make every map read cost 10–200 times
    the map. Wrapping `fetch` to count requests and bytes per stage gave this
    directly.
-6. **A browser pass is still needed, for few stores.** One store per dataset,
+7. **A browser pass is still needed, for few stores.** One store per dataset,
    each with a written prediction, took the owner one sitting. It confirmed the
    predictions for 18 of 20 stores and found two things Node could not: MITHO's
    error is "Failed to fetch" in a browser (CORS on a probe above the bucket),

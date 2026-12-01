@@ -58,6 +58,11 @@ Orientation for the next session. Open threads are a record, not a task list.
   console.
 - **Correction to the issue:** BICEP POC's land is masked. It looks wrong
   because a few extreme pixels stretch the min–max colour range.
+- **Re-checked 2026-12-01** without gridlook (raw metadata, zarr-python, live
+  STAC); corrections are listed in the report's "How the checks were made".
+  The 4DMED biophysical STAC href was fixed by EarthCODE in the meantime. The
+  re-check scripts were one-off and not kept. Not re-read: BICEP POC extremes
+  and the FSLE land mask.
 
 ## Other open threads
 
