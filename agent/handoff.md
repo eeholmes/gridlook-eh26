@@ -1,4 +1,4 @@
-# Handoff — 2026-12-01
+# Handoff — 2026-12-03
 
 Orientation for the next session. Open threads are a record, not a task list.
 
@@ -11,8 +11,8 @@ Orientation for the next session. Open threads are a record, not a task list.
   page. It opens on the OceanSODA-ETHZ v2 fgco2 pyramid with Eli's chosen view.
   How the URLs were found, what the probe showed, and why the catalog is built
   this way are in [`docs/design/catalog.md`](../docs/design/catalog.md).
-- **Branches:** `docs/audit-careheat-category` (PR #11, merged 2026-12-01).
-  Suggest deleting it; do not delete it unasked.
+- **Branches:** only `main` and `docs/handoff-audit-skill-issue` (this
+  handoff update).
 
 ## Shipped
 
@@ -34,8 +34,17 @@ Orientation for the next session. Open threads are a record, not a task list.
 - The report is [`docs/audit-2026-11.md`](../docs/audit-2026-11.md), written
   for the EarthCODE team and data publishers: fixes grouped by kind, then
   per-dataset findings with evidence and severity. Raw output is in
-  `audit/2026-11/`; the notes for an audit mode in `ocean-icechunks-skills` are
+  `audit/2026-11/`. What the audit taught about auditing is in
   [`docs/design/data-audit.md`](../docs/design/data-audit.md).
+- **The lessons now feed a new skill.** On 2026-12-03 they went into
+  [ocean-icechunks-skills#38](https://github.com/ocean-icechunks/ocean-icechunks-skills/issues/38):
+  a standalone audit skill, called by `virtual-icechunk` and
+  `archive-to-cloud`, combining this audit with the CEFI source-file audit
+  (`noaa-nwfsc/cefi-icechunks`). Eli decided that the general source-file audit
+  and the CEFI scan method move out of `archive-to-cloud` into it, and that
+  append alignment (skills #3) gets a guard rather than a workaround. The work
+  happens in that repo, not here. If `data-audit.md` gains lessons, add them to
+  #38 too.
 - **Viewer links** (PR #8): every
   dataset and variable named in the report links to the live viewer with that
   store and variable open, as reference-style links collected at the end of
